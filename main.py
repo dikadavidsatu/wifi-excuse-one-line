@@ -22,9 +22,18 @@ MAX_CHARS = 200
 
 
 def validate(line: str) -> str:
-    """Keep the gate happy: one line, 1-200 characters, not only whitespace."""
+    """Keep the gate happy: one line, 1-200 characters, not only whitespace.
+
+    Also refuse leading/trailing whitespace and control characters, so
+    what the judge reads is exactly the line as written, with no
+    invisible bytes smuggled in.
+    """
     if not line or not line.strip():
         raise ValueError("excuse is empty")
+    if line != line.strip():
+        raise ValueError("excuse has leading or trailing whitespace")
+    if any(ord(ch) < 0x20 for ch in line):
+        raise ValueError("excuse contains control characters")
     if "\n" in line or "\r" in line:
         raise ValueError("excuse must be a single line")
     if len(line) > MAX_CHARS:
